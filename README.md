@@ -1,13 +1,13 @@
-# ComfyUI + Wan 2.2 5B TI2V RunPod Serverless Worker
+# ComfyUI + Wan 2.2 14B I2V (FP8) RunPod Serverless Worker
 
-Production-grade RunPod Serverless worker running native **ComfyUI** with **Wan 2.2 5B TI2V** (`wan2.2_ti2v_5B_fp16.safetensors` + `wan2.2_vae.safetensors` + `umt5_xxl_fp8_e4m3fn_scaled.safetensors`) and `ComfyUI-VideoHelperSuite` (`VHS_VideoCombine` H.264 MP4 @ 24 fps).
+Production-grade RunPod Serverless worker running native **ComfyUI** with **Wan 2.2 14B I2V (FP8)** (`wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors` + `wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors` + `wan_2.1_vae.safetensors` + `umt5_xxl_fp8_e4m3fn_scaled.safetensors`) and `ComfyUI-VideoHelperSuite` (`VHS_VideoCombine` H.264 MP4 @ 16 fps).
 
 ## Files
 
-- `Dockerfile`: CUDA 12.4 + Python + ComfyUI + `ComfyUI-VideoHelperSuite` + `runpod` + `requests` + `ffmpeg`.
-- `entrypoint.sh`: Caches the 3 official `Comfy-Org` Wan 2.2 5B weights to `/runpod-volume/comfyui_models` (if mounted) or `/comfyui/models`, starts ComfyUI on `127.0.0.1:8188`, and launches `handler.py`.
-- `handler.py`: RunPod Serverless handler supporting both raw `input.workflow` (for `ComfyServerlessClient`) and simple `input.prompt` TI2V/T2V requests.
-- `workflows/wan22_ti2v_api.json`: Verified native ComfyUI API workflow (`Wan22ImageToVideoLatent` + `ModelSamplingSD3` + `VHS_VideoCombine`).
+- `Dockerfile`: CUDA 12.6 + Python + ComfyUI + `ComfyUI-VideoHelperSuite` + `runpod` + `requests` + `ffmpeg`.
+- `entrypoint.sh`: Caches the 4 official `Comfy-Org` Wan 2.2 14B I2V FP8 weights (~35.5 GB total) to `/runpod-volume/comfyui_models` (if mounted) or `/comfyui/models`, starts ComfyUI on `127.0.0.1:8188`, and launches `handler.py`.
+- `handler.py`: RunPod Serverless handler supporting both raw `input.workflow` (for `ComfyServerlessClient`) and simple `input.prompt` + `image_base64`/`image_url` I2V requests with dual-stage high-noise/low-noise `KSamplerAdvanced` scheduling.
+- `workflows/wan22_i2v_14b_api.json`: Verified native ComfyUI API workflow (`WanImageToVideo` + `ModelSamplingSD3` shift `5.0` + dual `KSamplerAdvanced` + `VHS_VideoCombine`).
 
 ## Input / Output Contract
 
@@ -21,24 +21,25 @@ Production-grade RunPod Serverless worker running native **ComfyUI** with **Wan 
 ```
 Any `LoadImage` node with an `http(s)://` URL or `data:image/...;base64,...` string is automatically staged into `/comfyui/input`.
 
-### Option B: Simple Prompt (TI2V or T2V)
+### Option B: Simple Prompt (I2V)
 ```json
 {
   "input": {
     "prompt": "A cinematic tracking shot of a sunlit street.",
     "negative_prompt": "optional",
-    "image_base64": "optional base64 or data URI",
-    "image_url": "optional http(s) image URL",
-    "width": 1280,
-    "height": 704,
-    "length": 49,
+    "image_base64": "base64 or data URI (or use image_url)",
+    "image_url": "http(s) image URL",
+    "width": 640,
+    "height": 640,
+    "length": 81,
     "steps": 20,
-    "cfg": 5.0,
-    "seed": 42
+    "split_step": 10,
+    "cfg": 3.5,
+    "seed": 42,
+    "fps": 16
   }
 }
 ```
-Omit both `image_base64` and `image_url` to run pure text-to-video (T2V).
 
 ### Output
 ```json
@@ -50,5 +51,5 @@ Omit both `image_base64` and `image_url` to run pure text-to-video (T2V).
 ## RunPod Serverless Deploy Settings
 
 - **GPU**: `48GB GPU` (e.g., A6000 / L40S / A40)
-- **Container Disk**: `50GB` (or attach a `/runpod-volume` Network Volume to cache the ~17 GB model weights across cold starts)
+- **Container Disk**: **80 GB** minimum for 14B (or attach a `/runpod-volume` Network Volume to cache the ~35.5 GB model weights across cold starts)
 - **Active Workers**: `0` (scale-to-zero)

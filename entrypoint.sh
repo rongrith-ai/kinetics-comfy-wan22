@@ -38,14 +38,19 @@ download_if_missing() {
 }
 
 download_if_missing \
-    "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors" \
-    "${MODEL_ROOT}/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors" \
-    "/comfyui/models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors"
+    "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors" \
+    "${MODEL_ROOT}/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors" \
+    "/comfyui/models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors"
 
 download_if_missing \
-    "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors" \
-    "${MODEL_ROOT}/vae/wan2.2_vae.safetensors" \
-    "/comfyui/models/vae/wan2.2_vae.safetensors"
+    "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors" \
+    "${MODEL_ROOT}/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors" \
+    "/comfyui/models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors"
+
+download_if_missing \
+    "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors" \
+    "${MODEL_ROOT}/vae/wan_2.1_vae.safetensors" \
+    "/comfyui/models/vae/wan_2.1_vae.safetensors"
 
 download_if_missing \
     "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" \
