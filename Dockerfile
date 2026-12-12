@@ -1,4 +1,4 @@
-FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
+FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -6,6 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
+    python3-venv \
     python3-pip \
     python3-dev \
     git \
@@ -16,19 +17,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN python3 -m pip install --upgrade pip && \
-    python3 -m pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+RUN pip install --upgrade pip && \
+    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
 
 WORKDIR /comfyui
 RUN git clone --depth 1 https://github.com/comfyanonymous/ComfyUI.git /comfyui && \
-    python3 -m pip install -r /comfyui/requirements.txt
+    pip install -r /comfyui/requirements.txt
 
 RUN git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git /comfyui/custom_nodes/ComfyUI-VideoHelperSuite && \
     if [ -f /comfyui/custom_nodes/ComfyUI-VideoHelperSuite/requirements.txt ]; then \
-        python3 -m pip install -r /comfyui/custom_nodes/ComfyUI-VideoHelperSuite/requirements.txt; \
+        pip install -r /comfyui/custom_nodes/ComfyUI-VideoHelperSuite/requirements.txt; \
     fi
 
-RUN python3 -m pip install runpod requests
+RUN pip install runpod requests
+
+RUN python -c "import torch, comfy.utils, comfy.memory_management, runpod; print('IMPORT_OK', torch.__version__)"
 
 WORKDIR /app
 COPY entrypoint.sh /app/entrypoint.sh

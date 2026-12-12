@@ -18,9 +18,10 @@ COMFY_URL = os.environ.get("COMFY_URL", "http://127.0.0.1:8188").rstrip("/")
 COMFY_INPUT_DIR = Path(os.environ.get("COMFY_INPUT_DIR", "/comfyui/input"))
 COMFY_OUTPUT_DIR = Path(os.environ.get("COMFY_OUTPUT_DIR", "/comfyui/output"))
 WORKFLOW_PATH = Path(os.environ.get("WAN22_WORKFLOW_PATH", "/app/workflows/wan22_ti2v_api.json"))
+COMFY_START_TIMEOUT = int(os.environ.get("COMFY_START_TIMEOUT", "120"))
 
 
-def wait_for_comfyui(timeout_sec: int = 300) -> None:
+def wait_for_comfyui(timeout_sec: int = COMFY_START_TIMEOUT) -> None:
     """Wait until ComfyUI responds on /system_stats."""
     deadline = time.monotonic() + timeout_sec
     url = f"{COMFY_URL}/system_stats"
