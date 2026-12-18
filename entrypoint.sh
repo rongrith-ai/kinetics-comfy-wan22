@@ -13,9 +13,11 @@ mkdir -p \
     "${MODEL_ROOT}/diffusion_models" \
     "${MODEL_ROOT}/vae" \
     "${MODEL_ROOT}/text_encoders" \
+    "${MODEL_ROOT}/clip_vision" \
     /comfyui/models/diffusion_models \
     /comfyui/models/vae \
     /comfyui/models/text_encoders \
+    /comfyui/models/clip_vision \
     /comfyui/input \
     /comfyui/output
 
@@ -51,6 +53,23 @@ download_if_missing \
     "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" \
     "${MODEL_ROOT}/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" \
     "/comfyui/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+
+if [ "${ENABLE_WAN_FLF2V:-1}" = "1" ]; then
+    download_if_missing \
+        "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_flf2v_720p_14B_fp8_e4m3fn.safetensors" \
+        "${MODEL_ROOT}/diffusion_models/wan2.1_flf2v_720p_14B_fp8_e4m3fn.safetensors" \
+        "/comfyui/models/diffusion_models/wan2.1_flf2v_720p_14B_fp8_e4m3fn.safetensors"
+
+    download_if_missing \
+        "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors" \
+        "${MODEL_ROOT}/vae/wan_2.1_vae.safetensors" \
+        "/comfyui/models/vae/wan_2.1_vae.safetensors"
+
+    download_if_missing \
+        "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/clip_vision/clip_vision_h.safetensors" \
+        "${MODEL_ROOT}/clip_vision/clip_vision_h.safetensors" \
+        "/comfyui/models/clip_vision/clip_vision_h.safetensors"
+fi
 
 echo "[entrypoint] Starting ComfyUI on 127.0.0.1:8188..."
 python3 -u /comfyui/main.py --listen 127.0.0.1 --port 8188 --disable-auto-launch &
